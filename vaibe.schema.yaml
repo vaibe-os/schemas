@@ -11,7 +11,120 @@ oneOf:
 - $ref: '#/definitions/Command'
 - $ref: '#/definitions/Project'
 - $ref: '#/definitions/Task'
+- $ref: '#/definitions/Guard'
 definitions:
+  Guard:
+    title: Guard
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Guard
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+      summary:
+        type: string
+        minLength: 1
+      version:
+        $ref: '#/definitions/releaseVersion'
+      guard:
+        oneOf:
+        - title: resource-entrypoint
+          type: object
+          properties:
+            check:
+              const: resource-entrypoint
+            severity:
+              enum: &id001
+              - error
+              - warning
+            options:
+              type: object
+              properties:
+                kind:
+                  enum:
+                  - Rule
+                  - Skill
+                scope:
+                  type: string
+                  enum: &id002
+                  - owner
+                  - workspace
+                  default: owner
+              additionalProperties: false
+              required:
+              - kind
+          required:
+          - check
+          - severity
+          - options
+          additionalProperties: false
+        - title: skill-frontmatter
+          type: object
+          properties:
+            check:
+              const: skill-frontmatter
+            severity:
+              enum: *id001
+            options:
+              type: object
+              properties:
+                scope:
+                  type: string
+                  enum: *id002
+                  default: owner
+              additionalProperties: false
+          required:
+          - check
+          - severity
+          additionalProperties: false
+        - title: workspace checks
+          type: object
+          properties:
+            check:
+              enum:
+              - project-integrity
+              - harness-drift
+              - internal-links
+              - knowledge-deletions
+              - portable-paths
+              - reference-freshness
+              - glossary-terms
+              - repository-layout
+            severity:
+              enum:
+              - error
+              - warning
+            options:
+              type: object
+              properties:
+                scope:
+                  type: string
+                  enum:
+                  - owner
+                  - workspace
+                  default: owner
+              additionalProperties: false
+          required:
+          - check
+          - severity
+          additionalProperties: false
+    required:
+    - schema
+    - name
+    - summary
+    - version
+    - guard
+    additionalProperties: false
   Project:
     title: Project
     type: object
@@ -279,6 +392,8 @@ definitions:
           mcps:
             $ref: '#/definitions/directory'
           commands:
+            $ref: '#/definitions/directory'
+          guards:
             $ref: '#/definitions/directory'
     required:
     - schema
