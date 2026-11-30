@@ -9,7 +9,149 @@ oneOf:
 - $ref: '#/definitions/Agent'
 - $ref: '#/definitions/MCP'
 - $ref: '#/definitions/Command'
+- $ref: '#/definitions/Project'
+- $ref: '#/definitions/Task'
 definitions:
+  Project:
+    title: Project
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Project
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        minLength: 1
+        description: Project display name.
+      created:
+        type: string
+        pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        description: Creation date as a quoted YYYY-MM-DD string.
+      status:
+        type: string
+        minLength: 1
+        description: Current project status.
+        examples:
+        - активный
+      parent:
+        type:
+        - string
+        - 'null'
+        minLength: 1
+        description: Parent project's directory name, if any.
+    required:
+    - schema
+    - name
+    - created
+    - status
+  Task:
+    title: Task
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Task
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        minLength: 1
+        description: Task title.
+      id:
+        type: string
+        minLength: 1
+        description: Project-local task number with leading zeros, quoted as a string.
+        pattern: ^(?!0+$)[0-9]{3,}$
+      project:
+        type: string
+        minLength: 1
+        description: Directory name of the project that owns the task.
+      status:
+        type: string
+        minLength: 1
+        description: Current task status. Projects can define their own vocabulary.
+        examples:
+        - открыта
+        - в процессе
+        - на холде
+        - выполнена
+        - отказ
+        - архивировано
+      priority:
+        type: string
+        minLength: 1
+        description: Task priority.
+        examples:
+        - Критический
+        - Высокий
+        - Средний
+        - Низкий
+      assignee:
+        type: string
+        minLength: 1
+        description: The person or agent responsible for the task.
+      reviewer:
+        type:
+        - string
+        - 'null'
+        minLength: 1
+        description: Reviewer, if assigned.
+      created:
+        type: string
+        pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        description: Creation date as a quoted YYYY-MM-DD string.
+      completed:
+        type:
+        - string
+        - 'null'
+        pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+        description: Closure date as a quoted YYYY-MM-DD string, or null.
+      result_version:
+        type:
+        - string
+        - 'null'
+        pattern: ^(?:inline|v[1-9][0-9]*)$
+        description: Delivered result directory version or inline, with null before delivery.
+      depends_on:
+        type: array
+        description: Prerequisite task IDs or project directory/task ID references.
+        items:
+          type: string
+          minLength: 1
+      related_to:
+        type: array
+        description: Related task IDs or project directory/task ID references.
+        items:
+          type: string
+          minLength: 1
+      tags:
+        type: array
+        description: Labels used to find and group the task.
+        items:
+          type: string
+          minLength: 1
+    required:
+    - schema
+    - name
+    - id
+    - project
+    - status
+    - priority
+    - created
   schemaVersion:
     type: number
     const: 1.0
@@ -177,6 +319,12 @@ definitions:
             description: Entry file relative to the resource directory.
             minLength: 1
             default: RULE.md
+          order:
+            type: integer
+            minimum: 0
+            maximum: 999
+            default: 999
+            description: Rule order within its source layer. Lower values are emitted first.
         required:
         - main
     required:
