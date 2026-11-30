@@ -1,0 +1,327 @@
+$schema: http://json-schema.org/draft-07/schema#
+title: vAIbe OS manifest
+description: Schema for vaibe.yaml manifests. The schema.kind field selects the manifest type.
+oneOf:
+- $ref: '#/definitions/Instance'
+- $ref: '#/definitions/Package'
+- $ref: '#/definitions/Rule'
+- $ref: '#/definitions/Skill'
+- $ref: '#/definitions/Agent'
+- $ref: '#/definitions/MCP'
+- $ref: '#/definitions/Command'
+definitions:
+  schemaVersion:
+    type: number
+    const: 1.0
+    description: vAIbe OS manifest schema version.
+  releaseVersion:
+    type: string
+    description: Version of the package or resource.
+    minLength: 1
+    pattern: ^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$
+  directory:
+    type: object
+    properties:
+      directory:
+        type: string
+        description: Directory relative to the package root.
+        minLength: 1
+    required:
+    - directory
+  harness:
+    type: object
+    properties:
+      enabled:
+        type: boolean
+        description: Enable this harness for vaibe harness install.
+        default: false
+      options:
+        type: object
+        properties:
+          use_rules:
+            type: boolean
+            description: Generate native rule files instead of adding rules to the shared AGENTS.md.
+            default: false
+          use_full:
+            type: boolean
+            description: Embed the full rule text instead of generating a summary and canonical reference.
+            default: false
+        additionalProperties: false
+    required:
+    - enabled
+    additionalProperties: false
+  Instance:
+    title: Instance
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Instance
+            description: Manifest kind.
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        description: Instance name. It can differ from the directory name.
+        minLength: 1
+      dependencies:
+        type: array
+        description: Package sources. Local paths are relative to the instance root. Git sources can include @tag or @branch.
+        items:
+          type: string
+          description: Local path or Git source, optionally followed by @revision.
+          minLength: 1
+      harnesses:
+        description: AI harnesses configured for this instance.
+        type: object
+        properties:
+          cursor:
+            $ref: '#/definitions/harness'
+          kilo:
+            $ref: '#/definitions/harness'
+        additionalProperties: false
+    required:
+    - schema
+    - name
+  Package:
+    title: Package
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Package
+            description: Manifest kind.
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        description: Package name. Used as its installation directory name.
+        minLength: 1
+        pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+      version:
+        $ref: '#/definitions/releaseVersion'
+      package:
+        description: Resource directories in this package.
+        type: object
+        properties:
+          rules:
+            $ref: '#/definitions/directory'
+          skills:
+            $ref: '#/definitions/directory'
+          agents:
+            $ref: '#/definitions/directory'
+          mcps:
+            $ref: '#/definitions/directory'
+          commands:
+            $ref: '#/definitions/directory'
+    required:
+    - schema
+    - name
+    - version
+  Rule:
+    title: Rule
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Rule
+            description: Manifest kind.
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        description: Canonical resource name.
+        minLength: 1
+        pattern: ^[A-Za-z0-9][A-Za-z0-9_-]*$
+      summary:
+        type: string
+        description: Short description that helps agents decide when to use the resource.
+        minLength: 1
+      version:
+        $ref: '#/definitions/releaseVersion'
+      rule:
+        type: object
+        properties:
+          main:
+            type: string
+            description: Entry file relative to the resource directory.
+            minLength: 1
+            default: RULE.md
+        required:
+        - main
+    required:
+    - schema
+    - name
+    - summary
+    - version
+    - rule
+  Skill:
+    title: Skill
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Skill
+            description: Manifest kind.
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        description: Canonical resource name.
+        minLength: 1
+        pattern: ^[A-Za-z0-9][A-Za-z0-9_-]*$
+      summary:
+        type: string
+        description: Short description that helps agents decide when to use the resource.
+        minLength: 1
+      version:
+        $ref: '#/definitions/releaseVersion'
+      skill:
+        type: object
+        properties:
+          main:
+            type: string
+            description: Entry file relative to the resource directory.
+            minLength: 1
+            default: SKILL.md
+    required:
+    - schema
+    - name
+  Agent:
+    title: Agent
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Agent
+            description: Manifest kind.
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        description: Canonical resource name.
+        minLength: 1
+        pattern: ^[A-Za-z0-9][A-Za-z0-9_-]*$
+      summary:
+        type: string
+        description: Short description that helps agents decide when to use the resource.
+        minLength: 1
+      version:
+        $ref: '#/definitions/releaseVersion'
+      agent:
+        type: object
+        properties:
+          main:
+            type: string
+            description: Entry file relative to the resource directory.
+            minLength: 1
+            default: AGENT.md
+    required:
+    - schema
+    - name
+  MCP:
+    title: MCP
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: MCP
+            description: Manifest kind.
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        description: Canonical resource name.
+        minLength: 1
+        pattern: ^[A-Za-z0-9][A-Za-z0-9_-]*$
+      summary:
+        type: string
+        description: Short description that helps agents decide when to use the resource.
+        minLength: 1
+      version:
+        $ref: '#/definitions/releaseVersion'
+      mcp:
+        type: object
+        properties:
+          main:
+            type: string
+            description: Entry file relative to the resource directory.
+            minLength: 1
+            default: MCP.json
+    required:
+    - schema
+    - name
+  Command:
+    title: Command
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Command
+            description: Manifest kind.
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required:
+        - kind
+        - version
+        additionalProperties: false
+      name:
+        type: string
+        description: Canonical resource name.
+        minLength: 1
+        pattern: ^[A-Za-z0-9][A-Za-z0-9_-]*$
+      summary:
+        type: string
+        description: Short description that helps agents decide when to use the resource.
+        minLength: 1
+      version:
+        $ref: '#/definitions/releaseVersion'
+      command:
+        type: object
+        properties:
+          main:
+            type: string
+            description: Entry file relative to the resource directory.
+            minLength: 1
+            default: COMMAND.md
+    required:
+    - schema
+    - name
