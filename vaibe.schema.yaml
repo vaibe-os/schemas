@@ -81,9 +81,21 @@ definitions:
         description: AI harnesses configured for this instance.
         type: object
         properties:
+          claude:
+            $ref: '#/definitions/harness'
+          codex:
+            $ref: '#/definitions/harness'
           cursor:
             $ref: '#/definitions/harness'
           kilo:
+            $ref: '#/definitions/harness'
+          kimi:
+            $ref: '#/definitions/harness'
+          kodik:
+            $ref: '#/definitions/harness'
+          opencode:
+            $ref: '#/definitions/harness'
+          qwen:
             $ref: '#/definitions/harness'
         additionalProperties: false
     required:
