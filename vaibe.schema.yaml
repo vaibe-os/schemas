@@ -69,6 +69,17 @@ definitions:
         additionalProperties:
           type: object
           properties:
+            name:
+              type: string
+              description: Display name of the paired instance.
+              minLength: 1
+            summary:
+              type: string
+              description: Work covered by the paired instance.
+            tls_fingerprint:
+              type: string
+              description: SHA-256 fingerprint of the paired direct HTTPS certificate.
+              pattern: '^[0-9a-f]{64}$'
             signing_key:
               type: string
               description: Base64url-encoded Ed25519 public key from vaibe network status.
