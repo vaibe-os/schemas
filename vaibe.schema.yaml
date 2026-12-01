@@ -12,7 +12,93 @@ oneOf:
 - $ref: '#/definitions/Project'
 - $ref: '#/definitions/Task'
 - $ref: '#/definitions/Guard'
+- $ref: '#/definitions/MessageType'
 definitions:
+  MessageType:
+    title: Message type
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: MessageType
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required: [kind, version]
+        additionalProperties: false
+      name:
+        type: string
+        pattern: '^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$'
+      summary:
+        type: string
+        minLength: 1
+      message_type:
+        type: object
+        properties:
+          version:
+            type: integer
+            minimum: 1
+          payload_schema:
+            type: string
+            description: Package-local JSON Schema file relative to the message type directory.
+            minLength: 1
+        required: [version, payload_schema]
+        additionalProperties: false
+    required: [schema, name, summary, message_type]
+    additionalProperties: false
+  networkID:
+    type: string
+    pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+  network:
+    type: object
+    properties:
+      id:
+        $ref: '#/definitions/networkID'
+      relay_url:
+        type: string
+        pattern: '^https://'
+      peers:
+        type: object
+        propertyNames:
+          $ref: '#/definitions/networkID'
+        additionalProperties:
+          type: object
+          properties:
+            signing_key:
+              type: string
+              description: Base64url-encoded Ed25519 public key from vaibe network status.
+              minLength: 1
+            encryption_key:
+              type: string
+              description: age public key from vaibe network status.
+              minLength: 1
+            endpoint:
+              type: string
+              pattern: '^https://'
+            via_relay:
+              type: boolean
+          required: [signing_key, encryption_key]
+          oneOf:
+          - required: [endpoint]
+            properties:
+              via_relay:
+                const: false
+          - required: [via_relay]
+            properties:
+              via_relay:
+                const: true
+            not:
+              required: [endpoint]
+          additionalProperties: false
+      package_sources:
+        type: object
+        description: Trusted installation sources keyed by package name.
+        additionalProperties:
+          type: string
+          minLength: 1
+    required: [id]
+    additionalProperties: false
   Guard:
     title: Guard
     type: object
@@ -251,6 +337,16 @@ definitions:
         items:
           type: string
           minLength: 1
+      source_message:
+        type: object
+        description: Origin of a task created from an incoming proposal.
+        properties:
+          sender:
+            $ref: '#/definitions/networkID'
+          message_id:
+            $ref: '#/definitions/networkID'
+        required: [sender, message_id]
+        additionalProperties: false
       tags:
         type: array
         description: Labels used to find and group the task.
@@ -325,6 +421,14 @@ definitions:
         type: string
         description: Instance name. It can differ from the directory name.
         minLength: 1
+      summary:
+        type: string
+        description: Short description of the instance.
+      repository:
+        type: string
+        description: Repository URL for the workspace.
+      network:
+        $ref: '#/definitions/network'
       dependencies:
         type: array
         description: Package sources. Local paths are relative to the instance root. Git sources can include @tag or @branch.
@@ -394,6 +498,8 @@ definitions:
           commands:
             $ref: '#/definitions/directory'
           guards:
+            $ref: '#/definitions/directory'
+          message_types:
             $ref: '#/definitions/directory'
     required:
     - schema
