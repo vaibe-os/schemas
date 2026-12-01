@@ -55,6 +55,10 @@ definitions:
     properties:
       id:
         $ref: '#/definitions/networkID'
+      listen:
+        type: string
+        description: Local HTTPS listen address as host:port.
+        minLength: 1
       relay_url:
         type: string
         pattern: '^https://'
@@ -91,12 +95,6 @@ definitions:
             not:
               required: [endpoint]
           additionalProperties: false
-      package_sources:
-        type: object
-        description: Trusted installation sources keyed by package name.
-        additionalProperties:
-          type: string
-          minLength: 1
     required: [id]
     additionalProperties: false
   Guard:
