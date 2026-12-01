@@ -55,20 +55,21 @@ definitions:
     properties:
       id:
         $ref: '#/definitions/networkID'
-      listen:
-        type: string
-        description: Local HTTPS listen address as host:port.
-        minLength: 1
-      relay_url:
-        type: string
-        pattern: '^https://'
-      relay_id:
-        $ref: '#/definitions/networkID'
-      relay_fingerprint:
-        type: string
-        pattern: '^[0-9a-f]{64}$'
+      relay:
+        type: object
+        description: Relay associated with this instance. Trust and connection settings are local.
+        properties:
+          id:
+            $ref: '#/definitions/networkID'
+          name:
+            type: string
+            description: Relay display name.
+            minLength: 1
+        required: [id]
+        additionalProperties: false
       peers:
         type: object
+        description: Explicit peer declarations keyed by instance ID.
         propertyNames:
           $ref: '#/definitions/networkID'
         additionalProperties:
@@ -78,41 +79,8 @@ definitions:
               type: string
               description: Display name of the paired instance.
               minLength: 1
-            summary:
-              type: string
-              description: Work covered by the paired instance.
-            tls_fingerprint:
-              type: string
-              description: SHA-256 fingerprint of the paired direct HTTPS certificate.
-              pattern: '^[0-9a-f]{64}$'
-            signing_key:
-              type: string
-              description: Base64url-encoded Ed25519 public key from vaibe network status.
-              minLength: 1
-            encryption_key:
-              type: string
-              description: age public key from vaibe network status.
-              minLength: 1
-            endpoint:
-              type: string
-              pattern: '^https://'
-            via_relay:
-              type: boolean
-          required: [signing_key, encryption_key]
-          oneOf:
-          - required: [endpoint]
-            properties:
-              via_relay:
-                const: false
-          - required: [via_relay]
-            properties:
-              via_relay:
-                const: true
           additionalProperties: false
     required: [id]
-    dependencies:
-      relay_id: [relay_url, relay_fingerprint]
-      relay_fingerprint: [relay_url, relay_id]
     additionalProperties: false
   Guard:
     title: Guard
