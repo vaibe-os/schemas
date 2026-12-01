@@ -62,6 +62,11 @@ definitions:
       relay_url:
         type: string
         pattern: '^https://'
+      relay_id:
+        $ref: '#/definitions/networkID'
+      relay_fingerprint:
+        type: string
+        pattern: '^[0-9a-f]{64}$'
       peers:
         type: object
         propertyNames:
@@ -103,10 +108,11 @@ definitions:
             properties:
               via_relay:
                 const: true
-            not:
-              required: [endpoint]
           additionalProperties: false
     required: [id]
+    dependencies:
+      relay_id: [relay_url, relay_fingerprint]
+      relay_fingerprint: [relay_url, relay_id]
     additionalProperties: false
   Guard:
     title: Guard
