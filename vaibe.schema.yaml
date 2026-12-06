@@ -12,6 +12,7 @@ oneOf:
 - $ref: '#/definitions/Command'
 - $ref: '#/definitions/Project'
 - $ref: '#/definitions/Task'
+- $ref: '#/definitions/Member'
 - $ref: '#/definitions/Guard'
 - $ref: '#/definitions/MessageType'
 definitions:
@@ -262,6 +263,51 @@ definitions:
     - name
     - created
     - status
+  Member:
+    title: Project member
+    type: object
+    properties:
+      schema:
+        type: object
+        properties:
+          kind:
+            const: Member
+          version:
+            $ref: '#/definitions/schemaVersion'
+        required: [kind, version]
+        additionalProperties: false
+      username:
+        type: string
+        pattern: '\S'
+        description: Instance-local username matching the member's directory name.
+      first_name:
+        type: string
+        pattern: '\S'
+      last_name:
+        type: string
+        pattern: '\S'
+      role:
+        type: string
+        enum: [internal, external]
+        description: Internal members work with this instance. External members take part in or are referenced by its projects.
+      contacts:
+        type: array
+        items:
+          type: object
+          properties:
+            channel:
+              type: string
+              pattern: '\S'
+              description: Contact channel identifier. Use lowercase names.
+              examples: [telegram, email, github]
+            contact:
+              type: string
+              pattern: '\S'
+              description: Handle, address, or other identifier for the channel.
+          required: [channel, contact]
+          additionalProperties: false
+    required: [schema, username, first_name, last_name, role, contacts]
+    additionalProperties: false
   Task:
     title: Task
     type: object

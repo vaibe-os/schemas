@@ -3,7 +3,7 @@
 [`vaibe.schema.yaml`](vaibe.schema.yaml) is a JSON Schema Draft 7 definition
 written in YAML. It selects the structure of each `vaibe.yaml` through
 `schema.kind`. Supported kinds are `Instance`, `Package`, `Rule`, `Skill`,
-`Agent`, `MCP`, `Command`, `Project`, `Task`, `Guard`, and `MessageType`.
+`Agent`, `MCP`, `Command`, `Project`, `Task`, `Member`, `Guard`, and `MessageType`.
 
 ## VS Code and Cursor
 
