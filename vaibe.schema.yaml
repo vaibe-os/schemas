@@ -258,11 +258,22 @@ definitions:
         - 'null'
         minLength: 1
         description: Parent project's directory name, if any.
+      members:
+        type: array
+        description: Usernames of participants with instance-level member cards.
+        items:
+          type: string
+          pattern: '\S'
+        uniqueItems: true
+        contains:
+          const: vaibe-os
+        default: [vaibe-os]
     required:
     - schema
     - name
     - created
     - status
+    - members
   Member:
     title: Project member
     type: object
@@ -359,13 +370,13 @@ definitions:
       assignee:
         type: string
         minLength: 1
-        description: The person or agent responsible for the task.
+        description: Username from the project's members list, or не назначен for an unassigned task.
       reviewer:
         type:
         - string
         - 'null'
         minLength: 1
-        description: Reviewer, if assigned.
+        description: Username from the project's members list, or null when no reviewer is assigned.
       created:
         type: string
         pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
